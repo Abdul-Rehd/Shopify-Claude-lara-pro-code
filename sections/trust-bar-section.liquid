@@ -1,0 +1,176 @@
+{% comment %} Trust Bar Section - Schema Version {% endcomment %}
+
+<section class="tb-section">
+  <div class="tb-container">
+    {% for block in section.blocks %}
+      {% if block.type == 'trust_item' %}
+        {% unless forloop.first %}
+          <div class="tb-divider"></div>
+        {% endunless %}
+        <div class="tb-item" {{ block.shopify_attributes }}>
+          <span class="tb-title">{{ block.settings.title }}</span>
+          <span class="tb-subtitle">{{ block.settings.subtitle }}</span>
+        </div>
+      {% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<style>
+  .tb-section {
+    background-color: #0d0b08;
+    border-top: 1px solid rgba(201, 168, 76, 0.15);
+    border-bottom: 1px solid rgba(201, 168, 76, 0.15);
+    padding: 0;
+  }
+  .tb-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    align-items: stretch;
+  }
+  .tb-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 28px 40px;
+    justify-content: center;
+  }
+  .tb-title {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: #ffffffff;
+    text-transform: uppercase;
+  }
+  .tb-subtitle {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    color: #7A6A50;
+    letter-spacing: 0.02em;
+  }
+  .tb-divider {
+    width: 1px;
+    background-color: rgba(201, 168, 76, 0.15);
+    flex-shrink: 0;
+    align-self: stretch;
+  }
+ @media (max-width: 768px) {
+  .tb-container {
+    flex-wrap: wrap;
+  }
+
+  .tb-divider {
+    display: none;
+  }
+
+  .tb-item {
+    flex: 1 1 calc(50% - 1px);
+    padding: 22px 20px;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  /* Right border for left column items */
+  .tb-item:nth-child(odd) {
+    border-right: 1px solid rgba(201, 168, 76, 0.15);
+  }
+
+  /* Bottom border for top row */
+  .tb-item:nth-child(1),
+  .tb-item:nth-child(2) {
+    border-bottom: 1px solid rgba(201, 168, 76, 0.15);
+  }
+
+  .tb-title {
+    font-size: 13px;
+    letter-spacing: 0.12em;
+  }
+
+  .tb-subtitle {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 400px) {
+  .tb-item {
+    flex: 1 1 100%;
+    padding: 18px 20px;
+    border-right: none !important;
+    border-bottom: 1px solid rgba(201, 168, 76, 0.15) !important;
+  }
+
+  .tb-item:last-child {
+    border-bottom: none !important;
+  }
+
+  .tb-title {
+    font-size: 12px;
+  }
+}
+</style>
+
+{% schema %}
+{
+  "name": "Trust Bar Section",
+  "tag": "section",
+  "blocks": [
+    {
+      "type": "trust_item",
+      "name": "Trust Item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "HAND-MADE"
+        },
+        {
+          "type": "text",
+          "id": "subtitle",
+          "label": "Subtitle",
+          "default": "Small-batch, by smiths"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trust Bar Section",
+      "blocks": [
+        {
+          "type": "trust_item",
+          "settings": {
+            "title": "HAND-MADE",
+            "subtitle": "Small-batch, by smiths"
+          }
+        },
+        {
+          "type": "trust_item",
+          "settings": {
+            "title": "67 LAYERS",
+            "subtitle": "Folded Damascus steel"
+          }
+        },
+        {
+          "type": "trust_item",
+          "settings": {
+            "title": "LIFETIME WARRANTY",
+            "subtitle": "We stand behind it"
+          }
+        },
+        {
+          "type": "trust_item",
+          "settings": {
+            "title": "CUSTOM ENGRAVING",
+            "subtitle": "On every blade"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

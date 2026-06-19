@@ -1,0 +1,806 @@
+{% paginate collection.products by 12 %}
+
+<div class="cp-page">
+
+  <!-- ── Collection Header ── -->
+  <div class="cp-header-wrap">
+    <div class="cp-container">
+      <nav class="cp-breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        {% if collection.title == "All Knives" %}
+          <a href="/collections/damascus-knives">Damascus Knives</a>
+          <span>/</span>
+        {% endif %}
+        <span class="cp-breadcrumb-current">{{ collection.title }}</span>
+      </nav>
+
+      <h1 class="cp-collection-title">{{ collection.title }}</h1>
+      {% if collection.description != blank %}
+        <div class="cp-collection-desc">{{ collection.description }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="cp-divider"></div>
+
+  <!-- ── Main Layout ── -->
+  <div class="cp-container cp-layout">
+
+    <!-- Sidebar Filters -->
+    <aside class="cp-sidebar">
+      <div class="cp-filter-header">
+        <span class="cp-filter-title">FILTERS</span>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="none">
+          <line x1="0" y1="1" x2="16" y2="1" stroke="#C9A84C" stroke-width="1.2"/>
+          <line x1="3" y1="6" x2="16" y2="6" stroke="#C9A84C" stroke-width="1.2"/>
+          <line x1="6" y1="11" x2="16" y2="11" stroke="#C9A84C" stroke-width="1.2"/>
+        </svg>
+      </div>
+      <div class="cp-filter-divider"></div>
+
+      <!-- Category Filter -->
+      {% assign knife_collections = "kitchen-knives,pocket-knives,hunting-knives,cowboy-knives,knife-sets,copper-damascus-cu-mai" | split: "," %}
+      {% assign knife_labels = "Kitchen Knives,Folding Knives,Hunting Knives,Cowboy Knives,Knife Sets,Copper Series" | split: "," %}
+
+      <div class="cp-filter-group">
+        <span class="cp-filter-group-title">CATEGORY</span>
+        <ul class="cp-filter-list">
+          <li class="cp-filter-item {% if collection.handle == 'damascus-knives' %}active{% endif %}">
+            <a href="/collections/damascus-knives">
+              <span class="cp-checkbox {% if collection.handle == 'damascus-knives' %}checked{% endif %}"></span>
+              All knives
+              <span class="cp-filter-count">{{ collection.all_products_count }}</span>
+            </a>
+          </li>
+          {% for col_handle in knife_collections %}
+            {% assign filter_col = collections[col_handle] %}
+            {% assign filter_label = knife_labels[forloop.index0] %}
+            {% if filter_col %}
+              <li class="cp-filter-item {% if collection.handle == col_handle %}active{% endif %}">
+                <a href="{{ filter_col.url }}">
+                  <span class="cp-checkbox {% if collection.handle == col_handle %}checked{% endif %}"></span>
+                  {{ filter_label }}
+                  <span class="cp-filter-count">{{ filter_col.products_count }}</span>
+                </a>
+              </li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- Handle Filter -->
+      {% assign handle_values = collection.products | map: "metafields" %}
+      <div class="cp-filter-group">
+        <span class="cp-filter-group-title">HANDLE</span>
+        <div class="cp-handle-tags">
+          {% assign handle_options = "Pakkawood,G10,Micarta,Resin,Ebony,Stag,Titanium" | split: "," %}
+          {% for tag in handle_options %}
+            <a href="{{ collection.url }}?filter.p.tag={{ tag | url_encode }}" 
+               class="cp-handle-tag {% if current_tags contains tag %}active{% endif %}">
+              {{ tag }}
+            </a>
+          {% endfor %}
+        </div>
+      </div>
+
+    </aside>
+
+    <!-- Product Grid -->
+    <div class="cp-main">
+
+      <!-- Top Bar -->
+      <div class="cp-topbar">
+        <span class="cp-product-count">
+          <strong>{{ collection.products_count }}</strong> blades
+        </span>
+        <div class="cp-sort">
+          <span class="cp-sort-label">SORT:</span>
+          <select class="cp-sort-select" onchange="window.location.href=this.value">
+            <option value="{{ collection.url }}?sort_by=manual" {% if collection.sort_by == 'manual' %}selected{% endif %}>FEATURED</option>
+            <option value="{{ collection.url }}?sort_by=price-ascending" {% if collection.sort_by == 'price-ascending' %}selected{% endif %}>PRICE: LOW TO HIGH</option>
+            <option value="{{ collection.url }}?sort_by=price-descending" {% if collection.sort_by == 'price-descending' %}selected{% endif %}>PRICE: HIGH TO LOW</option>
+            <option value="{{ collection.url }}?sort_by=best-selling" {% if collection.sort_by == 'best-selling' %}selected{% endif %}>BEST SELLING</option>
+            <option value="{{ collection.url }}?sort_by=created-descending" {% if collection.sort_by == 'created-descending' %}selected{% endif %}>NEWEST</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="cp-grid-divider"></div>
+
+      <!-- Product Cards -->
+      <div class="cp-grid">
+        {% for product in collection.products %}
+          <a href="{{ product.url }}" class="cp-card">
+
+            <!-- Badge -->
+            {% if product.tags contains 'best-seller' %}
+              <div class="cp-badge">BEST SELLER</div>
+            {% elsif product.tags contains 'limited' %}
+              <div class="cp-badge cp-badge--limited">LIMITED</div>
+            {% elsif product.tags contains 'copper-series' %}
+              <div class="cp-badge cp-badge--copper">COPPER SERIES</div>
+            {% elsif product.tags contains 'new' %}
+              <div class="cp-badge cp-badge--new">NEW</div>
+            {% endif %}
+
+            <!-- Image -->
+            <div class="cp-card-image">
+              {% if product.featured_image %}
+                <img
+                  src="{{ product.featured_image | image_url: width: 600 }}"
+                  alt="{{ product.title }}"
+                  loading="lazy"
+                  class="cp-product-img"
+                >
+              {% else %}
+                <div class="cp-no-image">
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#aaa" stroke-width="1.2">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <polyline points="21 15 16 10 5 21"/>
+                  </svg>
+                </div>
+              {% endif %}
+            </div>
+
+            <!-- Card Info -->
+            <div class="cp-card-info">
+              {% assign spec_tag = "" %}
+              {% for tag in product.tags %}
+                {% if tag contains 'spec:' %}
+                  {% assign spec_tag = tag | remove: 'spec:' | strip %}
+                {% endif %}
+              {% endfor %}
+              {% if spec_tag != "" %}
+                <span class="cp-spec">{{ spec_tag | upcase }}</span>
+              {% endif %}
+
+              <h3 class="cp-product-title">{{ product.title }}</h3>
+
+              <div class="cp-card-footer">
+                <div class="cp-pricing">
+                  <span class="cp-price">{{ product.price | money }}</span>
+                  {% if product.compare_at_price > product.price %}
+                    <span class="cp-compare-price">{{ product.compare_at_price | money }}</span>
+                  {% endif %}
+                </div>
+                <div class="cp-rating">
+                  <span class="cp-star">★</span>
+                  <span class="cp-rating-num">
+                    {% if product.metafields.reviews.rating %}
+                      {{ product.metafields.reviews.rating.value | round: 1 }}
+                    {% else %}
+                      4.9
+                    {% endif %}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Specs Table (shows on hover) -->
+              <div class="cp-specs-table">
+                <div class="cp-spec-row">
+                  <span class="cp-spec-key">BLADE LENGTH</span>
+                  <span class="cp-spec-val">
+                    {% assign blade_len = "" %}
+                    {% for tag in product.tags %}
+                      {% if tag contains 'blade-length:' %}
+                        {% assign blade_len = tag | remove: 'blade-length:' | strip %}
+                      {% endif %}
+                    {% endfor %}
+                    {% if blade_len != "" %}{{ blade_len }}{% else %}—{% endif %}
+                  </span>
+                </div>
+                <div class="cp-spec-row">
+                  <span class="cp-spec-key">STEEL</span>
+                  <span class="cp-spec-val">
+                    {% assign steel_type = "" %}
+                    {% for tag in product.tags %}
+                      {% if tag contains 'steel:' %}
+                        {% assign steel_type = tag | remove: 'steel:' | strip %}
+                      {% endif %}
+                    {% endfor %}
+                    {% if steel_type != "" %}{{ steel_type }}{% else %}High-carbon Damascus{% endif %}
+                  </span>
+                </div>
+                <div class="cp-spec-row">
+                  <span class="cp-spec-key">HARDNESS</span>
+                  <span class="cp-spec-val">
+                    {% assign hardness = "" %}
+                    {% for tag in product.tags %}
+                      {% if tag contains 'hardness:' %}
+                        {% assign hardness = tag | remove: 'hardness:' | strip %}
+                      {% endif %}
+                    {% endfor %}
+                    {% if hardness != "" %}{{ hardness }}{% else %}60–61 HRC{% endif %}
+                  </span>
+                </div>
+                <div class="cp-spec-row">
+                  <span class="cp-spec-key">HANDLE</span>
+                  <span class="cp-spec-val">
+                    {% assign handle_mat = "" %}
+                    {% for tag in product.tags %}
+                      {% if tag contains 'handle:' %}
+                        {% assign handle_mat = tag | remove: 'handle:' | strip %}
+                      {% endif %}
+                    {% endfor %}
+                    {% if handle_mat != "" %}{{ handle_mat }}{% else %}—{% endif %}
+                  </span>
+                </div>
+              </div>
+
+            </div>
+          </a>
+        {% endfor %}
+      </div>
+
+      <!-- Pagination -->
+      {% if paginate.pages > 1 %}
+        <div class="cp-pagination">
+          {% if paginate.previous %}
+            <a href="{{ paginate.previous.url }}" class="cp-page-btn">&#8249;</a>
+          {% else %}
+            <span class="cp-page-btn disabled">&#8249;</span>
+          {% endif %}
+
+          {% for part in paginate.parts %}
+            {% if part.is_link %}
+              <a href="{{ part.url }}" class="cp-page-btn">{{ part.title }}</a>
+            {% else %}
+              {% if part.title == paginate.current_page %}
+                <span class="cp-page-btn active">{{ part.title }}</span>
+              {% else %}
+                <span class="cp-page-btn">{{ part.title }}</span>
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+
+          {% if paginate.next %}
+            <a href="{{ paginate.next.url }}" class="cp-page-btn">&#8250;</a>
+          {% else %}
+            <span class="cp-page-btn disabled">&#8250;</span>
+          {% endif %}
+        </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+
+{% endpaginate %}
+
+{% comment %} FAQ Section {% endcomment %}
+{% assign faq_q1 = collection.metafields.custom.faq_q1.value %}
+{% assign faq_q2 = collection.metafields.custom.faq_q2.value %}
+{% assign faq_q3 = collection.metafields.custom.faq_q3.value %}
+{% assign faq_q4 = collection.metafields.custom.faq_q4.value %}
+
+{% if faq_q1 != blank or faq_q2 != blank or faq_q3 != blank or faq_q4 != blank %}
+<div class="cp-faq-section">
+  <div class="cp-container">
+    <h2 class="cp-faq-title">Frequently asked questions</h2>
+    <div class="cp-faq-list">
+
+      {% if faq_q1 != blank %}
+      <div class="cp-faq-item" onclick="this.classList.toggle('open')">
+        <div class="cp-faq-question">
+          <span>{{ collection.metafields.custom.faq_q1.value }}</span>
+          <span class="cp-faq-icon"><span class="cp-faq-plus">+</span><span class="cp-faq-minus">−</span></span>
+        </div>
+        <div class="cp-faq-answer"><p>{{ collection.metafields.custom.faq_a1.value }}</p></div>
+      </div>
+      {% endif %}
+
+      {% if faq_q2 != blank %}
+      <div class="cp-faq-item" onclick="this.classList.toggle('open')">
+        <div class="cp-faq-question">
+          <span>{{ collection.metafields.custom.faq_q2.value }}</span>
+          <span class="cp-faq-icon"><span class="cp-faq-plus">+</span><span class="cp-faq-minus">−</span></span>
+        </div>
+        <div class="cp-faq-answer"><p>{{ collection.metafields.custom.faq_a2.value }}</p></div>
+      </div>
+      {% endif %}
+
+      {% if faq_q3 != blank %}
+      <div class="cp-faq-item" onclick="this.classList.toggle('open')">
+        <div class="cp-faq-question">
+          <span>{{ collection.metafields.custom.faq_q3.value }}</span>
+          <span class="cp-faq-icon"><span class="cp-faq-plus">+</span><span class="cp-faq-minus">−</span></span>
+        </div>
+        <div class="cp-faq-answer"><p>{{ collection.metafields.custom.faq_a3.value }}</p></div>
+      </div>
+      {% endif %}
+
+      {% if faq_q4 != blank %}
+      <div class="cp-faq-item" onclick="this.classList.toggle('open')">
+        <div class="cp-faq-question">
+          <span>{{ collection.metafields.custom.faq_q4.value }}</span>
+          <span class="cp-faq-icon"><span class="cp-faq-plus">+</span><span class="cp-faq-minus">−</span></span>
+        </div>
+        <div class="cp-faq-answer"><p>{{ collection.metafields.custom.faq_a4.value }}</p></div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<style>
+  /* ── Base ── */
+  .cp-page {
+    background-color: #0d0b08;
+    min-height: 80vh;
+    color: #F5EDD6;
+  }
+
+  .cp-container {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 0 48px;
+  }
+
+  /* ── Header ── */
+  .cp-header-wrap {
+    padding: 36px 0 32px;
+  }
+
+  .cp-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 20px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #5A5248;
+  }
+
+  .cp-breadcrumb a {
+    color: #5A5248;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .cp-breadcrumb a:hover { color: #C9A84C; }
+  .cp-breadcrumb-current { color: #C9A84C; }
+
+  .cp-collection-title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(32px, 4vw, 56px);
+    font-weight: 400;
+    color: #F5EDD6;
+    margin: 0 0 16px;
+    line-height: 1.1;
+  }
+
+  .cp-collection-desc {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.75;
+    color: #7A6A50;
+    max-width: 600px;
+  }
+
+  .cp-divider {
+    height: 1px;
+    background-color: rgba(201, 168, 76, 0.12);
+  }
+
+  /* ── Layout ── */
+  .cp-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 48px;
+    padding-top: 36px;
+    padding-bottom: 80px;
+    align-items: start;
+  }
+
+  /* ── Sidebar ── */
+  .cp-sidebar {
+    position: sticky;
+    top: 100px;
+  }
+
+  .cp-filter-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .cp-filter-title {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: #F5EDD6;
+  }
+
+  .cp-filter-divider {
+    height: 1px;
+    background-color: rgba(201, 168, 76, 0.15);
+    margin-bottom: 28px;
+  }
+
+  .cp-filter-group {
+    margin-bottom: 32px;
+  }
+
+  .cp-filter-group-title {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    color: #5A5248;
+    display: block;
+    margin-bottom: 14px;
+  }
+
+  .cp-filter-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .cp-filter-item a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 13px;
+    color: #7A6A50;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .cp-filter-item a:hover,
+  .cp-filter-item.active a { color: #F5EDD6; }
+
+  .cp-checkbox {
+    width: 14px;
+    height: 14px;
+    border: 1px solid #3A3020;
+    display: inline-block;
+    flex-shrink: 0;
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  .cp-checkbox.checked {
+    background-color: #C9A84C;
+    border-color: #C9A84C;
+  }
+
+  .cp-filter-count {
+    margin-left: auto;
+    font-size: 11px;
+    color: #3A3020;
+  }
+
+  /* Handle tags */
+  .cp-handle-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cp-handle-tag {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: #7A6A50;
+    border: 1px solid #2A2015;
+    padding: 6px 12px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+
+  .cp-handle-tag:hover,
+  .cp-handle-tag.active {
+    color: #C9A84C;
+    border-color: rgba(201, 168, 76, 0.4);
+  }
+
+  /* ── Top Bar ── */
+  .cp-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .cp-product-count {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 13px;
+    color: #5A5248;
+  }
+
+  .cp-product-count strong {
+    color: #C9A84C;
+    font-weight: 700;
+  }
+
+  .cp-sort {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .cp-sort-label {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    color: #5A5248;
+  }
+
+  .cp-sort-select {
+    background: transparent;
+    border: none;
+    color: #F5EDD6;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    outline: none;
+    appearance: none;
+  }
+
+  .cp-grid-divider {
+    height: 1px;
+    background-color: rgba(201, 168, 76, 0.12);
+    margin-bottom: 28px;
+  }
+
+  /* ── Product Grid ── */
+  .cp-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  /* ── Product Card ── */
+  .cp-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background-color: #111009;
+    border: 1px solid rgba(201, 168, 76, 0.1);
+    border-radius: 2px;
+    text-decoration: none;
+    overflow: hidden;
+    transition: border-color 0.3s ease, transform 0.3s ease;
+  }
+
+  .cp-card:hover {
+    border-color: rgba(201, 168, 76, 0.3);
+    transform: translateY(-2px);
+  }
+
+  /* Badge */
+  .cp-badge {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 2;
+    background-color: #1a1400;
+    color: #C9A84C;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    padding: 6px 12px;
+    border: 1px solid rgba(201, 168, 76, 0.3);
+  }
+
+  .cp-badge--limited { color: #E8D5A0; }
+  .cp-badge--copper { color: #B87333; border-color: rgba(184,115,51,0.4); }
+  .cp-badge--new { color: #8FBC8F; border-color: rgba(143,188,143,0.4); }
+
+  /* Image */
+  .cp-card-image {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background-color: #E8E4DC;
+    overflow: hidden;
+  }
+
+  .cp-product-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s ease;
+  }
+
+  .cp-card:hover .cp-product-img {
+    transform: scale(1.04);
+  }
+
+  .cp-no-image {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #E8E4DC;
+  }
+
+  /* Card Info */
+  .cp-card-info {
+    padding: 16px 18px 18px;
+    background-color: #111009;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .cp-spec {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    color: #6B5E3E;
+  }
+
+  .cp-product-title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(16px, 1.4vw, 20px);
+    font-weight: 400;
+    color: #F5EDD6;
+    margin: 0 0 6px;
+    line-height: 1.2;
+  }
+
+  .cp-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(201, 168, 76, 0.1);
+    margin-bottom: 12px;
+  }
+
+  .cp-pricing {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cp-price {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 18px;
+    color: #C9A84C;
+  }
+
+  .cp-compare-price {
+    font-size: 12px;
+    color: #4A4035;
+    text-decoration: line-through;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  .cp-rating {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .cp-star { color: #C9A84C; font-size: 13px; }
+
+  .cp-rating-num {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 11px;
+    color: #7A6A50;
+  }
+
+  /* Specs Table */
+  .cp-specs-table {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .cp-spec-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .cp-spec-key {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: #4A4035;
+    text-transform: uppercase;
+  }
+
+  .cp-spec-val {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 11px;
+    color: #8A7A60;
+    text-align: right;
+  }
+
+  /* ── Pagination ── */
+  .cp-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 52px;
+  }
+
+  .cp-page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid #2A2015;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: #7A6A50;
+    text-decoration: none;
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+
+  .cp-page-btn:hover {
+    border-color: #C9A84C;
+    color: #C9A84C;
+  }
+
+  .cp-page-btn.active {
+    background: linear-gradient(135deg, #C9A84C, #E8C96A);
+    border-color: #C9A84C;
+    color: #0d0b08;
+    font-weight: 700;
+  }
+
+  .cp-page-btn.disabled {
+    opacity: 0.3;
+    cursor: default;
+    pointer-events: none;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 1024px) {
+    .cp-layout {
+      grid-template-columns: 220px 1fr;
+      gap: 32px;
+    }
+    .cp-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .cp-container { padding: 0 20px; }
+    .cp-layout {
+      grid-template-columns: 1fr;
+    }
+    .cp-sidebar {
+      position: static;
+    }
+    .cp-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .cp-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

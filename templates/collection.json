@@ -1,0 +1,9 @@
+{
+  "sections": {
+    "main": {
+      "type": "custom-collection-page",
+      "settings": {}
+    }
+  },
+  "order": ["main"]
+}

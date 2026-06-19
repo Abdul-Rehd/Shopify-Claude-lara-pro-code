@@ -1,0 +1,319 @@
+{% comment %} Damascus Collection Grid Section - Schema Version {% endcomment %}
+
+<section class="dc-section">
+  <div class="dc-container">
+
+    <div class="dc-header">
+      <div class="dc-header-left">
+        <div class="dc-eyebrow">
+          <span class="dc-eyebrow-line"></span>
+          <span class="dc-eyebrow-text">{{ section.settings.eyebrow_text }}</span>
+        </div>
+        <h2 class="dc-heading">{{ section.settings.heading }}</h2>
+      </div>
+      <a href="{{ section.settings.view_all_url }}" class="dc-view-all">
+        {{ section.settings.view_all_label }} &rarr;
+      </a>
+    </div>
+
+    <div class="dc-grid">
+      {% for block in section.blocks %}
+        {% assign col = collections[block.settings.collection_handle] %}
+        <a href="{{ col.url }}" class="dc-card" {{ block.shopify_attributes }}>
+
+          {% if col.image %}
+            <img
+              src="{{ col.image | image_url: width: 600 }}"
+              alt="{{ block.settings.card_label }}"
+              class="dc-card-img"
+              loading="lazy"
+            >
+          {% elsif block.settings.fallback_image %}
+            <img
+              src="{{ block.settings.fallback_image | image_url: width: 600 }}"
+              alt="{{ block.settings.card_label }}"
+              class="dc-card-img"
+              loading="lazy"
+            >
+          {% endif %}
+
+          <div class="dc-card-overlay"></div>
+          <div class="dc-card-number">0{{ forloop.index }}</div>
+
+          <div class="dc-card-bottom">
+            <span class="dc-blade-count">
+              {% if col.products_count and col.products_count > 0 %}
+                {{ col.products_count }} BLADES
+              {% else %}
+                {{ block.settings.blade_count_fallback }}
+              {% endif %}
+            </span>
+            <h3 class="dc-card-title">{{ block.settings.card_label }}</h3>
+            <span class="dc-shop-now">SHOP NOW &rarr;</span>
+          </div>
+
+        </a>
+      {% endfor %}
+    </div>
+
+  </div>
+</section>
+
+<style>
+  .dc-section {
+    background-color: #0d0b08;
+    padding: 72px 0 80px;
+  }
+  .dc-container {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 48px;
+  }
+  .dc-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 40px;
+  }
+  .dc-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 12px;
+  }
+  .dc-eyebrow-line {
+    display: block;
+    width: 40px;
+    height: 1px;
+    background-color: #C9A84C;
+    flex-shrink: 0;
+  }
+  .dc-eyebrow-text {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    color: #C9A84C;
+    text-transform: uppercase;
+  }
+  .dc-heading {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(32px, 3.8vw, 54px);
+    font-weight: 400;
+    color: #F5EDD6;
+    margin: 0;
+    line-height: 1.1;
+  }
+  .dc-view-all {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #C9A84C;
+    text-decoration: none;
+    text-transform: uppercase;
+    white-space: nowrap;
+    padding-bottom: 4px;
+    transition: opacity 0.2s ease;
+  }
+  .dc-view-all:hover { opacity: 0.75; }
+  .dc-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .dc-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 300px;
+    background-color: #161209;
+    border: 1px solid rgba(201, 168, 76, 0.12);
+    border-radius: 2px;
+    padding: 24px;
+    text-decoration: none;
+    overflow: hidden;
+    transition: border-color 0.3s ease, background-color 0.3s ease;
+  }
+  .dc-card:hover {
+    border-color: rgba(201, 168, 76, 0.35);
+    background-color: #1c1508;
+  }
+  .dc-card-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: 0;
+    transition: transform 0.5s ease, opacity 0.3s ease;
+    opacity: 0.5;
+  }
+  .dc-card:hover .dc-card-img {
+    transform: scale(1.04);
+    opacity: 0.75;
+  }
+  .dc-card-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(8,6,3,0.92) 0%,
+      rgba(8,6,3,0.45) 50%,
+      rgba(8,6,3,0.10) 100%
+    );
+    z-index: 1;
+  }
+  .dc-card-number {
+    position: absolute;
+    top: 50%;
+    right: -12px;
+    transform: translateY(-60%);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(90px, 10vw, 140px);
+    font-weight: 700;
+    color: rgba(201, 168, 76, 0.08);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+    z-index: 2;
+    transition: color 0.3s ease;
+  }
+  .dc-card:hover .dc-card-number { color: rgba(201, 168, 76, 0.13); }
+  .dc-card-bottom {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .dc-blade-count {
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    color: #7A6A4A;
+    text-transform: uppercase;
+  }
+  .dc-card-title {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(20px, 1.8vw, 28px);
+    font-weight: 400;
+    color: #F5EDD6;
+    margin: 0;
+    line-height: 1.15;
+  }
+  .dc-shop-now {
+    display: inline-block;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #C9A84C;
+    text-transform: uppercase;
+    margin-top: 6px;
+    transition: letter-spacing 0.25s ease;
+  }
+  .dc-card:hover .dc-shop-now { letter-spacing: 0.22em; }
+
+  @media (max-width: 960px) {
+    .dc-grid { grid-template-columns: repeat(2, 1fr); }
+    .dc-card { min-height: 240px; }
+  }
+  @media (max-width: 600px) {
+    .dc-container { padding: 0 20px; }
+    .dc-section { padding: 52px 0 60px; }
+    .dc-header { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .dc-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .dc-card { min-height: 200px; padding: 18px; }
+    .dc-card-number { font-size: 80px; }
+    .dc-card-title { font-size: 16px; }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Collection Grid Section",
+  "tag": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow_text",
+      "label": "Eyebrow Text",
+      "default": "SHOP BY CRAFT"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section Heading",
+      "default": "The Damascus Collection"
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "View All Button Text",
+      "default": "VIEW ALL"
+    },
+    {
+      "type": "url",
+      "id": "view_all_url",
+      "label": "View All Link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection_card",
+      "name": "Collection Card",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection_handle",
+          "label": "Select Collection"
+        },
+        {
+          "type": "text",
+          "id": "card_label",
+          "label": "Card Label",
+          "default": "Kitchen Knives"
+        },
+        {
+          "type": "image_picker",
+          "id": "fallback_image",
+          "label": "Card Image (if collection has no image)"
+        },
+        {
+          "type": "text",
+          "id": "blade_count_fallback",
+          "label": "Blade Count (fallback text)",
+          "default": "VIEW COLLECTION"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection Grid Section",
+      "blocks": [
+        {
+          "type": "collection_card",
+          "settings": { "card_label": "Kitchen Knives" }
+        },
+        {
+          "type": "collection_card",
+          "settings": { "card_label": "Knife Sets" }
+        },
+        {
+          "type": "collection_card",
+          "settings": { "card_label": "Folding Knives" }
+        },
+        {
+          "type": "collection_card",
+          "settings": { "card_label": "Hunting Knives" }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

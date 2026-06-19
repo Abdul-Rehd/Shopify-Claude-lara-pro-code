@@ -1,0 +1,134 @@
+{% comment %} Announcement Bar - Schema Version {% endcomment %}
+
+<div class="lara-premium-announcement-bar">
+  <div class="lara-announcement-content">
+    {% for block in section.blocks %}
+      {% if block.type == 'announcement_item' %}
+        {% unless forloop.first %}
+          <span class="lara-announcement-divider">|</span>
+        {% endunless %}
+        <span class="lara-announcement-item" {{ block.shopify_attributes }}>
+          {% if block.settings.show_left_dot %}
+            <span class="lara-gold-dot">✦</span>
+          {% endif %}
+          {{ block.settings.text }}
+          {% if block.settings.show_right_dot %}
+            <span class="lara-gold-dot">✦</span>
+          {% endif %}
+        </span>
+      {% endif %}
+    {% endfor %}
+  </div>
+</div>
+
+<style>
+  .lara-premium-announcement-bar {
+    background-color: #0b0a08 !important;
+    padding: 12px 4%;
+    width: 100%;
+    box-sizing: border-box;
+    border-bottom: 1px solid rgba(223, 179, 124, 0.15);
+    position: relative;
+    z-index: 1000;
+  }
+  .lara-announcement-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    text-align: center;
+  }
+  .lara-announcement-item {
+    font-family: 'Assistant', Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    color: #ffffff !important;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .lara-gold-dot {
+    color: #dfb37c !important;
+    font-size: 10px;
+  }
+  .lara-announcement-divider {
+    color: rgba(255, 255, 255, 0.25);
+    font-size: 12px;
+    font-weight: 300;
+  }
+  @media (max-width: 767px) {
+    .lara-premium-announcement-bar { padding: 10px 20px; }
+    .lara-announcement-content {
+      gap: 10px;
+      flex-direction: column;
+    }
+    .lara-announcement-divider { display: none; }
+    .lara-announcement-item {
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      white-space: normal;
+      line-height: 1.4;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Announcement Bar",
+  "tag": "div",
+  "blocks": [
+    {
+      "type": "announcement_item",
+      "name": "Announcement Item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Announcement Text",
+          "default": "FREE INSURED SHIPPING ON ALL PREMIUM KNIFE SETS"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_left_dot",
+          "label": "Show ✦ on Left",
+          "default": true
+        },
+        {
+          "type": "checkbox",
+          "id": "show_right_dot",
+          "label": "Show ✦ on Right",
+          "default": false
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement Bar",
+      "blocks": [
+        {
+          "type": "announcement_item",
+          "settings": {
+            "text": "FREE INSURED SHIPPING ON ALL PREMIUM KNIFE SETS",
+            "show_left_dot": true,
+            "show_right_dot": false
+          }
+        },
+        {
+          "type": "announcement_item",
+          "settings": {
+            "text": "30-DAY MONEY-BACK GUARANTEE",
+            "show_left_dot": false,
+            "show_right_dot": true
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
